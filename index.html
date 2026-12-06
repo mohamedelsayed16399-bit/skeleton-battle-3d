@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="description" content="معركة الهياكل - الملحمة — مشروع عربي في المتصفح (لعبة 3D)">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -94,7 +98,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="fps"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script src="26-kz0.js"></script><script src="23-kz1.js"></script><script src="32-kz2.js"></script><script src="31-knight1.js"></script><script src="3-knight2.js"></script><script src="9-warrior0.js"></script><script src="35-warrior1.js"></script><script src="21-warrior2.js"></script><script src="21-m3.js"></script>
+<script src="26-kz0.js" defer></script><script src="23-kz1.js" defer></script><script src="32-kz2.js" defer></script><script src="31-knight1.js" defer></script><script src="3-knight2.js" defer></script><script src="9-warrior0.js" defer></script><script src="35-warrior1.js" defer></script><script src="21-warrior2.js" defer></script><script src="21-m3.js" defer></script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
