@@ -581,7 +581,8 @@ UPGS.push(
  {t:'دوّامة سريعة',d:'الدوّامة بترجع أسرع بـ35%',f:()=>{game.upg.sc=(game.upg.sc||1)*.65}},
  {t:'تفادي ذكي',d:'التفادي بيرجع أسرع بـ30%',f:()=>{game.upg.dc=(game.upg.dc||1)*.7}},
  {t:'تجدد',d:'+1.5 صحة كل ثانية',f:()=>{game.upg.rg=(game.upg.rg||0)+1.5}},
- {t:'ضربات أوسع',d:'+20% مدى السيف',f:()=>{game.upg.rad=(game.upg.rad||1)*1.2}}
+ {t:'ضربات أوسع',d:'+20% مدى السيف',f:()=>{game.upg.rad=(game.upg.rad||1)*1.2}},
+ {t:'غضب الملك',d:'+15% ضرر و+10% سرعة حركة',f:()=>{game.upg.dmg*=1.15;game.upg.spd*=1.1}}
 );
 function showUpgrades(){
   game.mode='upg';

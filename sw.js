@@ -3,7 +3,7 @@
 // (Three.js 0.160.0) بتتخزن runtime بعد أول تحميل وتتقدم cache-first بعد كده،
 // فاللعبة تشتغل أوفلاين بعد أول مرة. أول مرة يحتاج إنترنت.
 // إصلاح 2026-12-06: إضافة تخزين runtime للـCDN (كان الأوفلاين بيفشل رغم ادعاء PWA) + رفع إصدار الكاش.
-const CACHE = 'skeleton-battle-3d-v4';
+const CACHE = 'skeleton-battle-3d-v5';
 const CDN_CACHE = 'skeleton-battle-3d-cdn-v1';
 const KEEP = [CACHE, CDN_CACHE];
 const CORE = ['./', './index.html', './manifest.json', './icon.svg', './install.js', './26-kz0.js', './23-kz1.js', './32-kz2.js', './31-knight1.js', './3-knight2.js', './9-warrior0.js', './35-warrior1.js', './21-warrior2.js', './21-m3.js'];
