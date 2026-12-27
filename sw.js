@@ -4,7 +4,7 @@
 // v9 (2026-12-25): dropped the missing GLB chunk files + CDN runtime cache
 // (the old CORE list referenced 4 nonexistent files, so install always
 // failed and the game never worked offline — or online).
-const CACHE = 'skeleton-battle-3d-v9';
+const CACHE = 'skeleton-battle-3d-v9-66605984';
 const PREFIX = 'skeleton-battle-3d-';
 const CORE = ['./', './index.html', './manifest.json', './icon.svg', './install.js', './three.min.js'];
 self.addEventListener('install', (e) => {
