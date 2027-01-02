@@ -1,12 +1,14 @@
 // service worker — skeleton-battle-3d
-// Fully offline: Three.js is bundled locally (three.min.js) and all models
-// are procedural, so the whole game is precached on install. No CDN.
+// Fully offline after install: Three.js + real KayKit CC0 GLB characters
+// (stripped .glb.gz) are precached on install. No CDN.
 // v9 (2026-12-25): dropped the missing GLB chunk files + CDN runtime cache
 // (the old CORE list referenced 4 nonexistent files, so install always
 // failed and the game never worked offline — or online).
-const CACHE = 'skeleton-battle-3d-v9-66605984';
+const CACHE = 'skeleton-battle-3d-v10-glbchars';
 const PREFIX = 'skeleton-battle-3d-';
-const CORE = ['./', './index.html', './manifest.json', './icon.svg', './install.js', './three.min.js'];
+const CORE = ['./', './index.html', './manifest.json', './icon.svg', './install.js', './three.min.js', './assets/glb-char.js',
+  './assets/chars/knight.glb.gz', './assets/chars/barbarian.glb.gz', './assets/chars/rogue.glb.gz', './assets/chars/mage.glb.gz',
+  './assets/chars/sk-minion.glb.gz', './assets/chars/sk-warrior.glb.gz', './assets/chars/sk-mage.glb.gz', './assets/chars/sk-rogue.glb.gz'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

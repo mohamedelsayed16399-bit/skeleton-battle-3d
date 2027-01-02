@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="./three.min.js"></script>
+<script src="./three.min.js"></script><script src="./assets/glb-char.js"></script>
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="معركة الهياكل - الملحمة — مشروع عربي في المتصفح (لعبة 3D)">
@@ -140,7 +140,14 @@ setTimeout(shiftFixed,600);setTimeout(shiftFixed,1800);
   <h1>معركة الهياكل</h1>
   <p>أنت الفارس الأخير. اقتل جيش الهياكل في ١٠ موجات (رماة وأبطال وزعيم) واهزم ملكهم. بعدها كمّل في وضع لانهائي واكسب أرواح لتطوير دائم. اضرب في الوقت المناسب، وتفادى ضرباتهم.</p>
   <p style="font-size:13px;opacity:.75">يسار: عصا الحركة · زر الضرب الأحمر (٣ ضربات متتالية) · الأزرق للتفادي (بيحميك لحظة) · البنفسجي ضربة دوّارة قوية<br>كيبورد: WASD أو الأسهم · J ضرب · K تفادي · L دوّامة</p>
-  <button class="btn" id="bStart">ابدأ القتال</button>
+  <div id="heroPick" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0">
+   <span style="align-self:center;font-weight:800">اختار بطلك:</span>
+   <button class="heroBtn" data-hero="knight" style="min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer">🛡 الفارس</button>
+   <button class="heroBtn" data-hero="barbarian" style="min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer">🪓 البربري</button>
+   <button class="heroBtn" data-hero="rogue" style="min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer">🗡 اللص</button>
+   <button class="heroBtn" data-hero="mage" style="min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid #ffffff44;background:#2a2f4a;color:#fff;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer">🔮 الساحر</button>
+  </div>
+  <button class="btn" id="bStart" disabled>جاري تحميل الشخصيات…</button>
   <button class="btn alt" id="bTemple">💀 معبد الأرواح</button>
   <button class="btn alt" id="bAch">🏅 الإنجازات</button>
   <div id="best" style="font-size:14px;opacity:.85"></div>
@@ -148,7 +155,7 @@ setTimeout(shiftFixed,600);setTimeout(shiftFixed,1800);
    <button onclick="museExportLS()" style="min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);color:#fff;font-family:inherit">تصدير البيانات</button>
    <label style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4)">استيراد <input type="file" accept=".json" style="display:none" onchange="museImportLS(this)"></label>
   </div>
-  <div id="credit">الشخصيات والأرض مرسومة ومبنية بالكود · المحرك: three.js (MIT) محلي · الصوت مولّد بالكود · يعمل أوفلاين</div>
+  <div id="credit">الشخصيات ثلاثية الأبعاد حقيقية: KayKit Adventurers + Skeletons (CC0) · المحرك: three.js (MIT) محلي · الصوت مولّد بالكود · يعمل أوفلاين بعد أول تحميل</div>
 </div>
 <div class="screen" id="upg"><h1 style="font-size:30px">اختار تطوير</h1><div id="cards"></div></div>
 <div class="screen" id="over"><h1 id="otitle"></h1><p id="otext"></p><button class="btn" id="bRetry">العب تاني</button><button class="btn alt" id="bShare" style="display:none">شارك نتيجتك</button><button class="btn alt" id="bEndless" style="display:none">♾ كمّل لانهائي</button></div>
@@ -392,416 +399,81 @@ function music(){if(!AC||musicOn)return;musicOn=true;
 function setMute(m){muted=m;if(master)master.gain.value=m?0:.6;$('bMute').textContent=m?'✕':'♪';try{localStorage.setItem('hs_mute',m?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('hs_mute')==='1'){muted=true;$('bMute').textContent='✕'}}catch(e){}
 
-// ---------- models (procedural, offline; no external assets) ----------
-// Articulated ellipsoid characters in the spirit of echoes-game's makeHuman:
-// joint pivots (shoulder/elbow/hip/knee), tapered limbs, a painted
-// CanvasTexture atlas, and pose-envelope animation (walk/attack/dodge/...).
-// Replaces the KayKit GLB chunks: 4 chunk files were missing (404) and
-// window.MODELS was never defined, so the game could never boot.
+// ---------- models (real 3D characters: KayKit CC0, stripped GLB) ----------
+// Root replacement 2027-01-02: the procedural ellipsoid people are deleted.
+// Heroes: Knight/Barbarian/Rogue/Mage (player choice). Enemies: Skeleton
+// Minion/Warrior/Mage/Rogue. KayKit by Kay Lousberg, CC0-1.0.
 const clips={Idle:{duration:2},Idle_Combat:{duration:1.6},Running_A:{duration:.62},
  Spawn_Ground:{duration:1.3},Hit_A:{duration:.45},Death_A:{duration:1.4},
  Death_C_Skeletons:{duration:1.4},'1H_Melee_Attack_Chop':{duration:.85},
  '1H_Melee_Attack_Slice_Diagonal':{duration:.8},'1H_Melee_Attack_Slice_Horizontal':{duration:.8},
  '2H_Melee_Attack_Chop':{duration:1.1},'2H_Melee_Attack_Spin':{duration:1.12},
- Dodge_Forward:{duration:.84},Taunt:{duration:1.4},Spellcast_Summon:{duration:1.7}};
-// painted atlas: 4x4 cells of 128px
-const atlasTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
- let s=1234567;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
- const cell=(i,fn)=>{g.save();g.translate((i%4)*128,(i/4|0)*128);g.beginPath();g.rect(0,0,128,128);g.clip();fn();g.restore()};
- const base=col=>{g.fillStyle=col;g.fillRect(0,0,128,128)};
- const speck=(n,col,a)=>{g.fillStyle=col;for(let i=0;i<n;i++){g.globalAlpha=a*rnd();g.fillRect(rnd()*128,rnd()*128,2+rnd()*5,2+rnd()*5)}g.globalAlpha=1};
- const streak=(n,col)=>{g.strokeStyle=col;for(let i=0;i<n;i++){g.globalAlpha=.15+rnd()*.3;g.lineWidth=1+rnd()*2;g.beginPath();const x=rnd()*128,y=rnd()*128;g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*40,y+(rnd()-.5)*40);g.stroke()}g.globalAlpha=1};
- const rivets=col=>{g.fillStyle=col;for(const[x,y]of[[10,10],[118,10],[10,118],[118,118],[64,10],[64,118]]){g.beginPath();g.arc(x,y,4,0,7);g.fill()}};
- cell(0,()=>{base('#b9c2cc');const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(20,26,40,.35)');g.fillStyle=gr;g.fillRect(0,0,128,128);
-   g.strokeStyle='rgba(40,50,66,.55)';g.lineWidth=3;g.strokeRect(4,4,120,120);g.beginPath();g.moveTo(64,0);g.lineTo(64,128);g.stroke();streak(26,'#e8f0f8');streak(14,'#5a6675');rivets('#6a7684')}); // steel plate
- cell(1,()=>{base('#8e1f24');speck(300,'#5c1216',.5);speck(160,'#c04040',.4);
-   g.fillStyle='#e8c268';g.fillRect(54,8,20,112);g.fillRect(24,38,80,20);
-   g.strokeStyle='#7a5a18';g.lineWidth=3;g.strokeRect(54,8,20,112);g.strokeRect(24,38,80,20);
-   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,112,128,16)}); // tabard: red + gold cross
- cell(2,()=>{base('#4a2160');speck(260,'#2c1238',.55);speck(120,'#7a4a9a',.35);
-   g.fillStyle='#c9a24a';g.fillRect(0,104,128,7);g.fillRect(0,118,128,4);
-   g.strokeStyle='rgba(220,190,255,.5)';g.lineWidth=2;for(let x=8;x<128;x+=24){g.beginPath();g.arc(x,88,7,0,7);g.stroke()}}); // royal cape
- cell(3,()=>{base('#ddd2b2');speck(420,'#b3a37e',.5);speck(200,'#f4ecd4',.5);
-   g.strokeStyle='rgba(110,92,58,.65)';for(let i=0;i<9;i++){g.lineWidth=1+rnd();g.beginPath();let x=rnd()*128,y=rnd()*128;g.moveTo(x,y);for(let j=0;j<4;j++){x+=(rnd()-.5)*36;y+=(rnd()-.5)*36;g.lineTo(x,y)}g.stroke()}
-   speck(60,'#6a5a38',.5)}); // bone
- cell(4,()=>{base('#7d7468');speck(500,'#8a4a26',.6);speck(300,'#4c4438',.5);streak(20,'#c8bfae');rivets('#3c362c')}); // rusty metal
- cell(5,()=>{base('#6a4a2a');for(let i=0;i<34;i++){g.strokeStyle=i%2?'rgba(40,24,10,.55)':'rgba(150,104,58,.5)';g.lineWidth=1+rnd()*2.4;g.beginPath();const y=rnd()*128;g.moveTo(0,y);g.bezierCurveTo(40,y+(rnd()-.5)*8,90,y+(rnd()-.5)*8,128,y);g.stroke()}
-   g.strokeStyle='rgba(30,18,8,.7)';g.lineWidth=3;for(const y of[0,42,85,128]){g.beginPath();g.moveTo(0,y);g.lineTo(128,y);g.stroke()}}); // wood planks
- cell(6,()=>{base('#5a3d24');speck(380,'#3a2614',.5);streak(30,'#8a6238');
-   g.strokeStyle='rgba(232,200,150,.75)';g.lineWidth=2;g.setLineDash([6,5]);g.strokeRect(8,8,112,112);g.setLineDash([])}); // leather
- cell(7,()=>{base('#33303e');for(let i=0;i<128;i+=3){g.fillStyle=i%6?'rgba(0,0,0,.22)':'rgba(255,255,255,.07)';g.fillRect(i,0,1,128);g.fillRect(0,i,128,1)}speck(200,'#14121c',.5)}); // dark cloth
- cell(8,()=>{base('#c9a24a');const gr=g.createLinearGradient(0,0,128,128);gr.addColorStop(0,'rgba(255,246,200,.55)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(90,60,8,.45)');g.fillStyle=gr;g.fillRect(0,0,128,128);streak(16,'#fff2c0');rivets('#8a6a1e')}); // gold
- cell(9,()=>{base('#5a6068');g.strokeStyle='#2c3038';g.lineWidth=10;g.strokeRect(5,5,118,118);
-   g.fillStyle='#8e1f24';g.fillRect(14,14,100,100);g.fillStyle='#e8c268';g.fillRect(54,20,20,88);g.fillRect(28,48,72,20);rivets('#d8dee6')}); // shield face
- cell(10,()=>{base('#6a6478');speck(600,'#454052',.55);speck(300,'#9890aa',.4);streak(12,'#2e2a3c')}); // stone
- cell(11,()=>{base('#3d2c1e');speck(400,'#241708',.6);g.fillStyle='#c9a24a';g.fillRect(0,54,128,20);
-   g.fillStyle='#5a3d10';for(let x=10;x<128;x+=26)g.fillRect(x,58,12,12)}); // belt + buckle band
- cell(12,()=>{base('#565e68');g.strokeStyle='rgba(20,24,30,.8)';g.lineWidth=2;
-   for(let y=6;y<128;y+=11)for(let x=((y/11|0)%2)*6;x<128;x+=12){g.beginPath();g.arc(x+6,y,5.4,0,7);g.stroke()}
-   g.strokeStyle='rgba(220,232,244,.35)';for(let y=4;y<128;y+=11)for(let x=((y/11|0)%2)*6;x<128;x+=12){g.beginPath();g.arc(x+6,y,5.4,3.4,5.6);g.stroke()}}); // chainmail
- cell(13,()=>{base('#241c30');speck(240,'#120c1e',.6);g.strokeStyle='rgba(168,110,255,.85)';g.lineWidth=2.4;
-   for(let i=0;i<7;i++){const x=14+rnd()*100,y=14+rnd()*100;g.beginPath();g.moveTo(x,y-11);g.lineTo(x+8,y+8);g.lineTo(x-8,y+8);g.closePath();g.stroke();
-   g.beginPath();g.moveTo(x,y-11);g.lineTo(x,y+8);g.stroke()}}); // rune cloth
- cell(14,()=>{base('#8e1f24');speck(300,'#5c1216',.5);g.fillStyle='#e8c268';g.fillRect(0,100,128,8);
-   g.strokeStyle='rgba(232,194,104,.6)';g.lineWidth=2;for(let x=8;x<128;x+=24){g.beginPath();g.arc(x,84,7,0,7);g.stroke()}}); // red cape
- cell(15,()=>{base('#c8c8c8');speck(500,'#9a9a9a',.4);speck(240,'#e8e8e8',.4)}); // worn plain (tint base)
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
-const CELL={steel:0,tabard:1,capeP:2,bone:3,rust:4,wood:5,leather:6,cloth:7,gold:8,shield:9,stone:10,belt:11,mail:12,rune:13,capeR:14,plain:15};
-const _sph=new THREE.SphereGeometry(1,12,9),_sphLo=new THREE.SphereGeometry(1,9,7);
-function part(parent,geo,mat,cell,x,y,z,sx,sy,sz,rx,ry,rz){
- const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);
- m.scale.set(sx===undefined?1:sx,sy===undefined?1:sy,sz===undefined?1:sz);
- m.rotation.set(rx||0,ry||0,rz||0);m.userData.cell=cell===undefined?15:cell;
- m.castShadow=true;parent.add(m);return m}
-const ell=(p,mat,cell,x,y,z,rx,ry,rz,rot)=>part(p,_sph,mat,cell,x,y,z,rx,ry,rz,rot&&rot[0],rot&&rot[1],rot&&rot[2]);
-const ellLo=(p,mat,cell,x,y,z,rx,ry,rz,rot)=>part(p,_sphLo,mat,cell,x,y,z,rx,ry,rz,rot&&rot[0],rot&&rot[1],rot&&rot[2]);
-function cyl(p,mat,cell,x,y,z,rT,rB,len,rot,segN){
- return part(p,new THREE.CylinderGeometry(rT,rB,len,segN||9),mat,cell,x,y,z,1,1,1,rot&&rot[0],rot&&rot[1],rot&&rot[2])}
-function box(p,mat,cell,x,y,z,w,h,d,rot){
- return part(p,new THREE.BoxGeometry(w,h,d),mat,cell,x,y,z,1,1,1,rot&&rot[0],rot&&rot[1],rot&&rot[2])}
-// tapered limb segment hanging from its joint pivot (top), rounded joint cap
-function seg(p,mat,cell,rT,rB,len){cyl(p,mat,cell,0,-len/2,0,rT,rB,len);ell(p,mat,cell,0,0,0,rT,rT*.92,rT)}
-// merge direct mesh children of each joint by material (atlas-cell UV remap):
-// same look, far fewer draw calls for a Galaxy A16.
-function mergeJoint(j){
- const byMat=new Map();
- for(const m of[...j.children]){if(!m.isMesh)continue;
-  if(!byMat.has(m.material))byMat.set(m.material,[]);byMat.get(m.material).push(m)}
- for(const[mat,meshes]of byMat){if(meshes.length<2)continue;
-  let total=0;const geos=meshes.map(m=>{m.updateMatrix();
-   const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();
-   g.applyMatrix4(m.matrix);
-   const cell=m.userData.cell||0,cx=(cell%4)/4,cy=1-((cell/4|0)+1)/4,uv=g.attributes.uv;
-   for(let i=0;i<uv.count;i++)uv.setXY(i,cx+uv.getX(i)/4,cy+uv.getY(i)/4);
-   total+=g.attributes.position.count;return g});
-  const pos=new Float32Array(total*3),nor=new Float32Array(total*3),uvA=new Float32Array(total*2);
-  let o=0;for(const g of geos){pos.set(g.attributes.position.array,o*3);
-   nor.set(g.attributes.normal.array,o*3);uvA.set(g.attributes.uv.array,o*2);
-   o+=g.attributes.position.count;g.dispose()}
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));
-  geo.setAttribute('uv',new THREE.BufferAttribute(uvA,2));
-  const merged=new THREE.Mesh(geo,mat);merged.castShadow=true;
-  for(const m of meshes)j.remove(m);j.add(merged)}}
-function charMats(){
- const std=(color,rough,metal)=>new THREE.MeshLambertMaterial({color,map:atlasTex});
- const mats={steel:std(0xd6dde6,.42,.55),darkSteel:std(0x8a94a2,.5,.5),gold:std(0xf0cd78,.35,.75),
-  cloth:std(0xffffff,.95),bone:std(0xf2e8ce,.88),dark:std(0x3a3644,.9),leather:std(0xffffff,.82),
-  wood:std(0xffffff,.9),rust:std(0xcabfae,.72,.3),blade:std(0xe8eef4,.28,.8)};
- mats._all=Object.values(mats);return mats}
-function makeSword(p,M,len,bladeMat,cell,gold){
- const w=new THREE.Group();p.add(w);
- cyl(w,M.leather,CELL.leather,0,.02,0,.021,.024,.17); // grip
- ell(w,gold?M.gold:M.darkSteel,gold?CELL.gold:CELL.steel,0,-.08,0,.032,.032,.032); // pommel
- box(w,gold?M.gold:M.darkSteel,gold?CELL.gold:CELL.steel,0,.12,0,.2,.035,.055); // guard
- const bl=box(w,bladeMat,cell,0,.14+len/2,0,.016,len,.075);
- box(w,bladeMat,cell,0,.14+len+.07,0,.014,.16,.05,[0,0,0]).rotation.x=0;
- const tip=part(w,new THREE.ConeGeometry(.038,.17,4),bladeMat,cell,0,.14+len+.08,0,1,1,.55);
- tip.rotation.y=Math.PI/4;
- box(w,M.darkSteel,CELL.steel,0,.14+len/2,0,.02,len*.92,.018); // fuller ridge
- return w}
-function makeShield(p,M,big,cell){
- const sh=new THREE.Group();p.add(sh);
- const disc=cyl(sh,M.darkSteel,CELL.steel,0,0,0,big?.34:.27,big?.34:.27,.045,[Math.PI/2,0,0],18);
- part(sh,new THREE.CircleGeometry(big?.325:.255,22),M.cloth,cell||CELL.shield,0,0,.026);
- ell(sh,M.gold,CELL.gold,0,0,.035,.07,.07,.045); // boss
- const rim=part(sh,new THREE.TorusGeometry(big?.34:.27,.022,7,22),M.darkSteel,CELL.steel,0,0,.01);
- return sh}
-function makeAxe(p,M){
- const w=new THREE.Group();p.add(w);
- cyl(w,M.wood,CELL.wood,0,.22,0,.026,.032,.78);
- ell(w,M.leather,CELL.leather,0,-.1,0,.034,.09,.034);
- const head=box(w,M.rust,CELL.rust,.13,.52,0,.3,.34,.035);
- box(w,M.blade,CELL.steel,.29,.52,0,.045,.38,.03); // edge
- part(w,new THREE.ConeGeometry(.045,.2,7),M.rust,CELL.rust,0,.72,0); // spike
- return w}
-function makeBow(p,M){
- const w=new THREE.Group();p.add(w);
- const arc=part(w,new THREE.TorusGeometry(.52,.028,7,20,Math.PI*1.15),M.wood,CELL.wood,0,0,0);
- arc.rotation.z=Math.PI*.42;arc.position.x=-.18;
- cyl(w,M.dark,CELL.cloth,.14,0,0,.006,.006,1.02); // string
- const ar=cyl(w,M.wood,CELL.wood,.05,0,.1,.012,.012,.62,[Math.PI/2,0,0]); // nocked arrow
- part(w,new THREE.ConeGeometry(.03,.1,6),M.blade,CELL.steel,.05,0,.45,1,1,1,Math.PI/2);
- return w}
-function buildKnight(M){
- const root=new THREE.Group();root.rotation.order='YXZ';
- const J={};
- function leg(side){const hip=new THREE.Group();hip.position.set(.105*side,.98,0);root.add(hip);
-  seg(hip,M.darkSteel,CELL.mail,.085,.06,.44);
-  ell(hip,M.steel,CELL.steel,0,-.1,.045,.075,.13,.045); // cuisse plate
-  const knee=new THREE.Group();knee.position.y=-.44;hip.add(knee);
-  ell(knee,M.steel,CELL.steel,0,-.01,.05,.058,.062,.04); // poleyn
-  seg(knee,M.steel,CELL.steel,.056,.042,.42);
-  ell(knee,M.darkSteel,CELL.steel,0,-.45,.06,.055,.04,.135); // sabaton
-  ell(knee,M.dark,CELL.leather,0,-.492,.05,.057,.016,.14); // sole
-  return[hip,knee]}
- [J.legL,J.shinL]=leg(1);[J.legR,J.shinR]=leg(-1);
- ell(root,M.darkSteel,CELL.mail,0,1.0,0,.17,.115,.12); // pelvis
- for(let i=-2;i<=2;i++)box(root,M.steel,CELL.steel,i*.075,.93,.1,.07,.15,.025,[.18,0,i*.08]); // tassets front
- for(let i=-2;i<=2;i++)box(root,M.steel,CELL.steel,i*.075,.93,-.1,.07,.15,.025,[-.18,0,i*.08]);
- const torso=new THREE.Group();torso.position.y=1.02;root.add(torso);J.torso=torso;
- const chest=cyl(torso,M.steel,CELL.steel,0,.26,0,.19,.145,.52,null,14);chest.scale.set(1.16,1,.72);
- ell(torso,M.steel,CELL.steel,0,.5,0,.215,.09,.13); // shoulder mass
- const tab=box(torso,M.cloth,CELL.tabard,0,.24,.125,.24,.56,.028,[.06,0,0]); // tabard front
- box(torso,M.cloth,CELL.tabard,0,.24,-.125,.24,.56,.028,[-.06,0,0]);
- cyl(torso,M.leather,CELL.belt,0,.02,0,.16,.165,.09,null,14).scale.set(1.1,1,.78);
- ell(torso,M.gold,CELL.gold,0,.02,.135,.045,.04,.02); // buckle
- const cape=box(torso,M.cloth,CELL.capeR,0,.22,-.17,.42,.78,.03,[.14,0,0]);J.cape=cape;
- ell(torso,M.gold,CELL.gold,-.15,.52,.1,.035,.035,.03);ell(torso,M.gold,CELL.gold,.15,.52,.1,.035,.035,.03); // cape clasps
- function arm(side){const sh=new THREE.Group();sh.position.set(.245*side,1.5,0);root.add(sh);
-  ell(sh,M.steel,CELL.steel,.02*side,.03,0,.105,.095,.105); // pauldron
-  ell(sh,M.gold,CELL.gold,.02*side,.1,0,.09,.03,.09);
-  seg(sh,M.darkSteel,CELL.mail,.058,.047,.3);
-  ell(sh,M.steel,CELL.steel,.01*side,-.14,.03,.055,.11,.045); // rerebrace
-  const el=new THREE.Group();el.position.y=-.3;sh.add(el);
-  ell(el,M.steel,CELL.steel,0,0,.035,.05,.05,.035); // couter
-  seg(el,M.steel,CELL.steel,.05,.04,.28);
-  ell(el,M.darkSteel,CELL.steel,0,-.31,.005,.045,.06,.03); // gauntlet
-  for(let i=0;i<4;i++)ellLo(el,M.darkSteel,CELL.steel,-.027+i*.018,-.375,.01,.009,.03,.01);
-  return[sh,el]}
- [J.armL,J.foreL]=arm(1);[J.armR,J.foreR]=arm(-1);
- const sword=makeSword(J.foreR,M,.78,M.blade,CELL.steel,true);
- sword.position.set(0,-.32,.01);sword.rotation.x=.12;J.weapon=sword;
- const shield=makeShield(J.foreL,M,false);shield.position.set(.05,-.3,.09);shield.rotation.y=-.25;J.shield=shield;
- cyl(root,M.darkSteel,CELL.mail,0,1.58,0,.055,.065,.12,null,10); // gorget
- const head=new THREE.Group();head.position.y=1.7;root.add(head);J.head=head;
- ell(head,M.steel,CELL.steel,0,.02,0,.115,.14,.12); // great helm
- ell(head,M.steel,CELL.steel,0,-.09,.015,.095,.075,.1); // jaw plate
- box(head,M.dark,CELL.cloth,0,.03,.112,.15,.028,.02); // visor slit
- for(let i=-2;i<=2;i++)box(head,M.dark,CELL.cloth,i*.032,-.07,.108,.014,.07,.016); // breath holes
- box(head,M.gold,CELL.gold,0,.135,0,.03,.035,.24); // helm crest ridge
- for(let i=0;i<6;i++)ellLo(head,M.cloth,CELL.capeR,0,.16,-.1+i*.042,.02,.075,.045,[-.5+i*.16,0,0]); // plume
- return{root,J}}
-function buildSkeleton(M,kind){
- const root=new THREE.Group();root.rotation.order='YXZ';
- const J={};const bulk=kind==='boss'?1.22:kind==='champion'?1.14:kind==='warrior'?1.06:.94;
- function leg(side){const hip=new THREE.Group();hip.position.set(.095*side,.98,0);root.add(hip);
-  seg(hip,M.bone,CELL.bone,.042,.032,.44);
-  ell(hip,M.bone,CELL.bone,-.045*side,-.02,0,.035,.05,.04); // hip knob
-  const knee=new THREE.Group();knee.position.y=-.44;hip.add(knee);
-  ell(knee,M.bone,CELL.bone,0,0,.02,.05,.05,.05);
-  seg(knee,M.bone,CELL.bone,.034,.026,.42);
-  cyl(knee,M.bone,CELL.bone,.03*side,-.2,-.01,.014,.011,.36); // fibula
-  for(let i=0;i<4;i++)cyl(knee,M.bone,CELL.bone,-.04+i*.027,-.47,.075,.011,.008,.15,[Math.PI/2.25,0,0],6); // toe bones
-  ell(knee,M.bone,CELL.bone,0,-.46,-.02,.045,.035,.05); // heel
-  return[hip,knee]}
- [J.legL,J.shinL]=leg(1);[J.legR,J.shinR]=leg(-1);
- ell(root,M.bone,CELL.bone,0,1.02,0,.155,.09,.105); // pelvis
- ell(root,M.bone,CELL.bone,-.12,1.0,0,.06,.085,.07);ell(root,M.bone,CELL.bone,.12,1.0,0,.06,.085,.07);
- const torso=new THREE.Group();torso.position.y=1.04;root.add(torso);J.torso=torso;
- cyl(torso,M.bone,CELL.bone,0,.24,-.045,.035,.04,.5); // spine
- for(let i=0;i<5;i++){const y=.44-i*.085,r=(.165-i*.012)*bulk;
-  const rib=part(torso,new THREE.TorusGeometry(r,.021,6,18,Math.PI*1.55),M.bone,CELL.bone,0,y,0,1,1,.78);
-  rib.rotation.set(Math.PI/2,0,Math.PI*.72)}
- cyl(torso,M.bone,CELL.bone,0,.28,.115*bulk,.022,.026,.34); // sternum
- ell(torso,M.bone,CELL.bone,-.17*bulk,.5,0,.07,.045,.06);ell(torso,M.bone,CELL.bone,.17*bulk,.5,0,.07,.045,.06); // clavicles
- if(kind==='boss'||kind==='champion'){
-  const cape=box(torso,M.cloth,kind==='boss'?CELL.capeP:CELL.rune,0,.2,-.16,.46*bulk,.85,.03,[.13,0,0]);J.cape=cape;
-  ell(torso,M.gold,CELL.gold,0,.3,.14,.05,.065,.035); // chest gem setting
- }
- if(kind==='archer'){box(torso,M.cloth,CELL.rune,0,.26,-.13,.3,.5,.05,[-.1,0,0]); // cloak
-  const q=cyl(torso,M.leather,CELL.leather,.13,.34,-.17,.055,.045,.42,[.35,0,-.3],9); // quiver
-  for(let i=0;i<4;i++)cyl(torso,M.wood,CELL.wood,.1+i*.035,.62,-.24,.008,.008,.2,[.35,0,-.3],5)}
- function arm(side){const sh=new THREE.Group();sh.position.set(.225*side*bulk,1.52,0);root.add(sh);
-  ell(sh,M.bone,CELL.bone,0,.02,0,.062,.07,.062); // shoulder knob
-  if(kind==='warrior'||kind==='champion'||kind==='boss'){
-   ell(sh,kind==='minion'?M.rust:M.darkSteel,kind==='boss'?CELL.gold:CELL.rust,.03*side,.05,0,.11*bulk,.085,.11*bulk); // pauldron
-   for(let i=0;i<3;i++)part(sh,new THREE.ConeGeometry(.026,.13,6),M.bone,CELL.bone,.03*side+(i-1)*.06,.16,(i%2)*.05-.025,1,1,1,(i-1)*.25,0,(i-1)*-.3)}
-  seg(sh,M.bone,CELL.bone,.036,.028,.3);
-  const el=new THREE.Group();el.position.y=-.3;sh.add(el);
-  ell(el,M.bone,CELL.bone,0,0,0,.042,.042,.042);
-  seg(el,M.bone,CELL.bone,.028,.022,.28);
-  cyl(el,M.bone,CELL.bone,.028*side,-.14,0,.011,.009,.25,null,6); // radius
-  ell(el,M.bone,CELL.bone,0,-.3,0,.04,.045,.022); // hand bones
-  for(let i=0;i<4;i++)cyl(el,M.bone,CELL.bone,-.03+i*.02,-.37,.008,.007,.005,.11,[.25,0,(i-1.5)*.12],5);
-  return[sh,el]}
- [J.armL,J.foreL]=arm(1);[J.armR,J.foreR]=arm(-1);
- if(kind==='archer'){const bow=makeBow(J.foreL,M);bow.position.set(0,-.32,.06);J.weapon=bow}
- else if(kind==='warrior'){const axe=makeAxe(J.foreR,M);axe.position.set(0,-.34,.01);axe.rotation.x=.1;J.weapon=axe;
-  const sh=makeShield(J.foreL,M,false,CELL.shield);sh.position.set(.05,-.3,.09);sh.rotation.y=-.25;J.shield=sh}
- else if(kind==='boss'||kind==='champion'){
-  const sw=makeSword(J.foreR,M,kind==='boss'?1.0:.88,M.blade,CELL.steel,true);
-  sw.position.set(0,-.32,.01);sw.rotation.x=.12;J.weapon=sw;
-  const sh=makeShield(J.foreL,M,true,CELL.shield);
-  sh.position.set(.05,-.3,.1);sh.rotation.y=-.25;J.shield=sh}
- else{const sw=makeSword(J.foreR,M,.62,M.rust,CELL.rust,false);
-  sw.position.set(0,-.32,.01);sw.rotation.x=.15;J.weapon=sw;
-  const sh=makeShield(J.foreL,M,false,CELL.shield);sh.position.set(.05,-.3,.09);sh.rotation.y=-.25;J.shield=sh}
- cyl(root,M.bone,CELL.bone,0,1.6,-.01,.032,.038,.13); // neck vertebrae
- const head=new THREE.Group();head.position.y=1.72;root.add(head);J.head=head;
- ell(head,M.bone,CELL.bone,0,.03,-.01,.108,.13,.118); // skull
- ell(head,M.bone,CELL.bone,0,-.075,.035,.082,.06,.085); // upper jaw / cheek mass
- ell(head,M.bone,CELL.bone,-.078,-.03,.06,.032,.045,.04);ell(head,M.bone,CELL.bone,.078,-.03,.06,.032,.045,.04); // cheekbones
- const jaw=box(head,M.bone,CELL.bone,0,-.135,.045,.11,.045,.11,[.12,0,0]);J.jaw=jaw;
- for(let i=0;i<6;i++)box(head,M.bone,CELL.bone,-.04+i*.016,-.108,.105,.011,.032,.012); // upper teeth
- for(let i=0;i<5;i++)box(head,M.bone,CELL.bone,-.032+i*.016,-.118,.1,.01,.026,.011); // lower teeth
- box(head,M.dark,CELL.cloth,0,-.015,.112,.032,.05,.02,[.3,0,0]); // nose cavity
- const eyeCol=kind==='boss'?0xff2211:kind==='archer'?0x55ccff:kind==='champion'?0xffaa22:0xaaff66;
- const eyeMat=new THREE.MeshBasicMaterial({color:eyeCol});
- for(const sx of[-1,1]){ell(head,M.dark,CELL.cloth,.043*sx,.025,.1,.03,.036,.02); // socket
-  const e=new THREE.Mesh(_sphLo,eyeMat);e.scale.set(.016,.016,.01);e.position.set(.043*sx,.025,.114);head.add(e)}
- if(kind==='boss'||kind==='champion'){ // crown
-  cyl(head,M.gold,CELL.gold,0,.155,-.01,.105,.115,.07,null,12);
-  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;
-   part(head,new THREE.ConeGeometry(.024,kind==='boss'?.17:.12,6),M.gold,CELL.gold,Math.sin(a)*.1,.24,Math.cos(a)*.1-.01)}
-  ell(head,new THREE.MeshBasicMaterial({color:0xff3344}),15,0,.155,.105,.026,.034,.014)}
- else if(kind==='warrior'){ // horned helm
-  ell(head,M.rust,CELL.rust,0,.09,-.02,.115,.085,.12);
-  for(const sx of[-1,1]){const h=part(head,new THREE.ConeGeometry(.032,.3,7),M.bone,CELL.bone,.16*sx,.16,-.02);
-   h.rotation.z=-sx*1.15}}
- else if(kind==='archer'){ // hood
-  ell(head,M.cloth,CELL.rune,0,.07,-.045,.125,.13,.125);
-  ell(head,M.cloth,CELL.rune,0,-.06,-.09,.11,.12,.07)}
- else{ // minion: cracked helm band
-  cyl(head,M.rust,CELL.rust,0,.1,-.01,.112,.116,.06,null,12)}
- return{root,J}}
-// ---- pose engine ----
-const _clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const _lerp=(a,b,k)=>a+(b-a)*k;
-const _smooth=k=>{k=_clamp(k,0,1);return k*k*(3-2*k)};
-function kf(t,pts){if(t<=pts[0][0])return pts[0][1];
- for(let i=1;i<pts.length;i++)if(t<=pts[i][0]){
-  const[a,va]=pts[i-1],[b,vb]=pts[i];return _lerp(va,vb,_smooth((t-a)/(b-a)))}
- return pts[pts.length-1][1]}
-function poseChar(e){
- const J=e.J,name=e.curName||'Idle',dur=(clips[name]||clips.Idle).duration;
- let t=e.animT||0;const k=e.animLoop?(t%dur)/dur:_clamp(t/dur,0,1);
- const root=e.root;
- // base pose
- root.position.y=0;root.rotation.set(0,0,0);
- J.torso.rotation.set(.04,0,0);J.head.rotation.set(0,0,0);
- J.armL.rotation.set(-.12,0,.14);J.armR.rotation.set(-.12,0,-.14);
- J.foreL.rotation.set(-.35,0,0);J.foreR.rotation.set(-.35,0,0);
- J.legL.rotation.set(0,0,.03);J.legR.rotation.set(0,0,-.03);
- J.shinL.rotation.set(.06,0,0);J.shinR.rotation.set(.06,0,0);
- if(J.cape)J.cape.rotation.x=.14;
- const skel=e.charKind!=='knight';
- const walk=(freq,amp,lean)=>{const p=t*freq;
-  J.legL.rotation.x=Math.sin(p)*amp;J.legR.rotation.x=Math.sin(p+Math.PI)*amp;
-  J.shinL.rotation.x=.12+.8*Math.max(0,Math.cos(p))*(amp/.75);
-  J.shinR.rotation.x=.12+.8*Math.max(0,Math.cos(p+Math.PI))*(amp/.75);
-  J.armL.rotation.x=-.15+Math.sin(p+Math.PI)*amp*.72;
-  J.armR.rotation.x=-.15+Math.sin(p)*amp*.72;
-  J.foreL.rotation.x=-.55-.3*Math.max(0,Math.sin(p));
-  J.foreR.rotation.x=-.55-.3*Math.max(0,-Math.sin(p));
-  root.position.y=Math.abs(Math.cos(p))*.055;
-  J.torso.rotation.x=lean;J.torso.rotation.y=Math.sin(p)*.09;
-  J.head.rotation.x=-lean*.6;
-  if(J.cape)J.cape.rotation.x=.14+Math.abs(Math.cos(p))*.16};
- if(name==='Running_A')walk(skel?9.5:10.5,skel?.62:.72,skel?.3:.16);
- else if(name==='Idle'){const b=Math.sin(t*2.1);
-  root.position.y=b*.012;J.torso.rotation.x=.03+b*.02;
-  J.armL.rotation.x=-.18+b*.05;J.armR.rotation.x=-.18-b*.05;
-  J.foreL.rotation.x=-.5;J.foreR.rotation.x=-.45;
-  J.head.rotation.y=Math.sin(t*.55)*.16;if(skel)J.head.rotation.z=Math.sin(t*.8)*.05}
- else if(name==='Idle_Combat'){const b=Math.sin(t*3.4);
-  root.position.y=-.06+b*.015;J.torso.rotation.x=.22;J.torso.rotation.y=-.28;
-  J.legL.rotation.x=-.42;J.shinL.rotation.x=.5;J.legR.rotation.x=.34;J.shinR.rotation.x=.22;
-  J.armL.rotation.set(-.95,0,.2);J.foreL.rotation.x=-.25; // shield/bow up front
-  J.armR.rotation.set(-2.15+b*.08,0,-.45);J.foreR.rotation.x=-.55; // weapon raised
-  J.head.rotation.y=.28}
- else if(name==='Spawn_Ground'){const up=_smooth(k);
-  root.position.y=-1.72*(1-up);J.torso.rotation.x=.75*(1-up)+.1;
-  J.armL.rotation.set(-2.7*(1-up)-.3,0,-.7*(1-up)-.14);
-  J.armR.rotation.set(-2.7*(1-up)-.3,0,.7*(1-up)+.14);
-  J.foreL.rotation.x=J.foreR.rotation.x=-.3-.7*(1-up);
-  J.legL.rotation.x=-.5*(1-up);J.shinL.rotation.x=.8*(1-up);
-  J.legR.rotation.x=.3*(1-up);J.shinR.rotation.x=.5*(1-up);
-  J.head.rotation.x=-.5*(1-up)}
- else if(name==='Hit_A'){const h=Math.sin(Math.min(1,k*1.15)*Math.PI);
-  J.torso.rotation.x=-.38*h;J.torso.rotation.y=.3*h;J.head.rotation.x=-.4*h;
-  J.armL.rotation.set(-.9*h-.1,0,-.9*h-.14);J.armR.rotation.set(-1.2*h-.1,0,.9*h+.14);
-  J.foreL.rotation.x=J.foreR.rotation.x=-.4-.6*h;
-  J.legL.rotation.x=-.3*h;J.shinL.rotation.x=.4*h;root.position.y=-.04*h}
- else if(name==='Death_A'||name==='Death_C_Skeletons'){
-  const f=_smooth(_clamp(k*1.25,0,1));
-  if(skel){root.rotation.x=1.42*f;root.position.y=.12*f; // crumble forward
-   J.torso.rotation.x=.5*f;J.head.rotation.x=.4*f;
-   J.armL.rotation.set(-2.4*f,0,-.8*f);J.armR.rotation.set(-2.1*f,0,.9*f);
-   J.legL.rotation.x=-.7*f;J.shinL.rotation.x=1.1*f;J.legR.rotation.x=.4*f;J.shinR.rotation.x=.7*f}
-  else{root.rotation.x=-1.45*f;root.position.y=.1*f; // knight falls back
-   J.armL.rotation.set(-.4*f,0,-1.2*f);J.armR.rotation.set(-.2*f,0,1.3*f);
-   J.foreR.rotation.x=-.2;J.legL.rotation.x=-.25*f;J.shinL.rotation.x=.35*f}}
- else if(name==='Dodge_Forward'){root.rotation.x=k*Math.PI*2;
-  root.position.y=Math.sin(k*Math.PI)*.85;
-  J.torso.rotation.x=.55;J.legL.rotation.x=-1.1;J.shinL.rotation.x=1.7;
-  J.legR.rotation.x=-.6;J.shinR.rotation.x=1.9;
-  J.armL.rotation.x=J.armR.rotation.x=-1.6;J.foreL.rotation.x=J.foreR.rotation.x=-.9}
- else if(name==='2H_Melee_Attack_Spin'){
-  root.rotation.y=k*Math.PI*4;root.position.y=Math.sin(k*Math.PI)*.07;
-  J.torso.rotation.x=.18;J.armL.rotation.set(-.25,0,1.5);J.armR.rotation.set(-.25,0,-1.5);
-  J.foreL.rotation.x=J.foreR.rotation.x=-.08;
-  J.legL.rotation.x=-.35;J.shinL.rotation.x=.45;J.legR.rotation.x=.3;J.shinR.rotation.x=.3;
-  if(J.cape)J.cape.rotation.x=.55}
- else if(name==='Taunt'||name==='Spellcast_Summon'){const b=Math.abs(Math.sin(k*Math.PI*2.5));
-  root.position.y=b*.09;J.torso.rotation.x=-.22;J.head.rotation.x=-.45;
-  J.armL.rotation.set(-2.85,0,-.55-b*.25);J.armR.rotation.set(-2.85,0,.55+b*.25);
-  J.foreL.rotation.x=J.foreR.rotation.x=-.25-b*.35;
-  J.legL.rotation.x=-.25;J.shinL.rotation.x=.3;J.legR.rotation.x=.2;J.shinR.rotation.x=.25}
- else{ // melee attacks (chop / diagonal / horizontal / 2H chop), strike ~k=.55
-  const twoH=name.startsWith('2H');
-  if(e.charKind==='archer'){ // bow draw + release
-   J.torso.rotation.y=-.5;J.armL.rotation.set(-1.5,0,.1);J.foreL.rotation.x=-.05;
-   J.armR.rotation.x=kf(k,[[0,-1.2],[.55,-1.05],[.68,-2.2],[1,-.6]]);
-   J.foreR.rotation.x=kf(k,[[0,-1.9],[.55,-2.15],[.68,-.3],[1,-.5]]);
-   J.legL.rotation.x=-.3;J.shinL.rotation.x=.35;J.legR.rotation.x=.25;J.shinR.rotation.x=.2;
-  }else if(name.includes('Horizontal')){
-   J.torso.rotation.y=kf(k,[[0,.15],[.3,-.85],[.58,.95],[1,.1]]);
-   J.armR.rotation.set(kf(k,[[0,-.4],[.3,-1.35],[.58,-1.5],[1,-.5]]),0,
-     kf(k,[[0,.3],[.3,1.25],[.58,-.75],[1,.25]]));
-   J.foreR.rotation.x=kf(k,[[0,-.5],[.3,-.25],[.58,-.12],[1,-.5]]);
-   J.armL.rotation.set(-.85,0,.35);J.foreL.rotation.x=-.4;
-   root.position.y=kf(k,[[0,0],[.3,-.05],[.58,-.1],[1,0]]);
-   J.legL.rotation.x=-.45;J.shinL.rotation.x=.5;J.legR.rotation.x=.35;J.shinR.rotation.x=.3;
-  }else if(name.includes('Diagonal')){
-   J.torso.rotation.y=kf(k,[[0,0],[.3,-.7],[.58,.75],[1,0]]);
-   J.torso.rotation.x=kf(k,[[0,.05],[.3,-.12],[.58,.42],[1,.08]]);
-   J.armR.rotation.set(kf(k,[[0,-.5],[.3,-2.75],[.58,-.75],[1,-.5]]),0,
-     kf(k,[[0,.25],[.3,.95],[.58,-.55],[1,.2]]));
-   J.foreR.rotation.x=kf(k,[[0,-.5],[.3,-.7],[.58,-.18],[1,-.5]]);
-   J.armL.rotation.set(-.8,0,.4);J.foreL.rotation.x=-.45;
-   J.legL.rotation.x=kf(k,[[0,-.2],[.58,-.6],[1,-.2]]);J.shinL.rotation.x=.55;
-   J.legR.rotation.x=.4;J.shinR.rotation.x=.3;
-  }else{ // chop overhead
-   J.torso.rotation.x=kf(k,[[0,.05],[.32,-.28],[.58,.5],[1,.1]]);
-   J.armR.rotation.set(kf(k,[[0,-.6],[.32,-2.95],[.58,-.85],[.8,-1.15],[1,-.6]]),0,.22);
-   J.foreR.rotation.x=kf(k,[[0,-.5],[.32,-.85],[.58,-.12],[1,-.5]]);
-   if(twoH){J.armL.rotation.set(kf(k,[[0,-.6],[.32,-2.8],[.58,-.95],[1,-.6]]),0,-.22);
-    J.foreL.rotation.x=kf(k,[[0,-.5],[.32,-.8],[.58,-.2],[1,-.5]])}
-   else{J.armL.rotation.set(-.9,0,.4);J.foreL.rotation.x=-.4}
-   root.position.y=kf(k,[[0,0],[.32,.05],[.58,-.09],[1,0]]);
-   J.legL.rotation.x=kf(k,[[0,-.25],[.58,-.65],[1,-.25]]);J.shinL.rotation.x=.6;
-   J.legR.rotation.x=.42;J.shinR.rotation.x=.32;
-   J.head.rotation.x=kf(k,[[0,0],[.32,-.3],[.58,.3],[1,0]])}}}
+ Dodge_Forward:{duration:.84},Taunt:{duration:1.4},Spellcast_Summon:{duration:1.7},
+ Spellcast_Shoot:{duration:.9},Walking_A:{duration:.8}};
+const CHAR_FILES={knight:'knight',barbarian:'barbarian',rogue:'rogue',mage:'mage',
+ minion:'sk-minion',warrior:'sk-warrior',archer:'sk-mage',champion:'sk-warrior',
+ boss:'sk-warrior',skrogue:'sk-rogue'};
+const CHAR_TPL={};let charsReady=false;
+let HERO_KIND='knight';try{HERO_KIND=localStorage.getItem('sb_hero')||'knight'}catch(e){}
+if(!CHAR_FILES[HERO_KIND]||['minion','warrior','archer','champion','boss'].includes(HERO_KIND))HERO_KIND='knight';
+const ANIM_FALLBACK={Idle_Combat:'Idle',Spawn_Ground:'Skeletons_Awaken_Standing',
+ Spellcast_Summon:'Spellcast_Raise','2H_Melee_Attack_Spin':'2H_Melee_Attack_Chop'};
 function buildChar(kind){
- const M=charMats();
- const built=kind==='knight'?buildKnight(M):buildSkeleton(M,kind);
- const group=new THREE.Group();group.add(built.root);
- const e={group,root:built.root,J:built.J,charKind:kind,mats:M._all,actions:{},
-  cur:null,curName:'Idle',animT:0,animSpeed:1,animLoop:true,find:()=>null};
- e.mixer={update(dt){e.animT+=dt*e.animSpeed;poseChar(e)}};
- for(const j of[built.root,built.J.torso,built.J.head,built.J.armL,built.J.armR,
-   built.J.foreL,built.J.foreR,built.J.legL,built.J.legR,built.J.shinL,built.J.shinR])mergeJoint(j);
- poseChar(e);return e}
+ const file=CHAR_FILES[kind]||'sk-minion';
+ const tpl=CHAR_TPL[file];
+ const group=new THREE.Group();
+ const e={group,root:group,J:{},charKind:kind,mats:[],actions:{},
+  cur:null,curName:'Idle',animT:0,animSpeed:1,animLoop:true,find:()=>null,glb:null};
+ e.mixer={update(dt){if(e.glb)e.glb.mixer.update(dt*e.animSpeed)}};
+ if(tpl){
+   const ent=GLBChar.spawn(tpl,{height:2.35});
+   e.glb=ent;e.actions=ent.actions;group.add(ent.g);
+   ent.g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();e.mats.push(o.material)}});
+   play(e,'Idle');
+ }
+ return e;
+}
 function play(e,name,o={}){
- if(!clips[name])name='Idle';
+ let n=name;
+ if(e.glb&&!e.glb.actions[n])n=ANIM_FALLBACK[n]||'Idle';
  e.curName=name;e.animLoop=o.loop!==false;e.animSpeed=o.speed||1;
- e.animT=o.start||0;e.cur=name;poseChar(e);return e.cur}
+ e.animT=o.start||0;e.cur=name;
+ if(e.glb)e.glb.play(n,o.fade===undefined?.12:o.fade,o.loop!==false);
+ return e.cur;
+}
 function setTint(e,r,g,b){for(const m of e.mats)if(m.emissive)m.emissive.setRGB(r,g,b)}
 function setColor(e,hex){const c=new THREE.Color(hex);
- for(const m of e.mats)if(m.color)m.color.lerp(c,.17)}
-// menu showcase: knight vs skeletons behind the title (visible in menu only)
+ for(const m of e.mats)if(m.color)m.color.lerp(c,.1)}
+// menu showcase: hero vs skeletons behind the title (built after models load)
 const showcase=new THREE.Group();scene.add(showcase);
 const showcaseChars=[];
-{const kn=buildChar('knight');kn.group.position.set(0,0,1.2);kn.group.rotation.y=.5;
- play(kn,'Idle_Combat');showcase.add(kn.group);showcaseChars.push(kn);
+function buildShowcase(){
+ for(const c of showcaseChars)showcase.remove(c.group);
+ showcaseChars.length=0;
+ const kn=buildChar(HERO_KIND);kn.group.position.set(0,0,1.2);kn.group.rotation.y=.5;
+ play(kn,'Idle');showcase.add(kn.group);showcaseChars.push(kn);
  const kinds=['minion','warrior','archer','champion'];
  kinds.forEach((kd,i)=>{const s=buildChar(kd);
   const a=-.9+i*.6;s.group.position.set(Math.sin(a)*4.6,0,1.2-Math.cos(a)*3.4);
   s.group.rotation.y=Math.atan2(-s.group.position.x,1.2-s.group.position.z);
-  play(s,i%2?'Idle_Combat':'Idle');showcase.add(s.group);showcaseChars.push(s)})}
-
+  s.group.scale.setScalar(kd==='champion'?1.35:1);
+  play(s,i%2?'Idle_Combat':'Idle');showcase.add(s.group);showcaseChars.push(s)});
+}
+function markHeroBtns(){document.querySelectorAll('.heroBtn').forEach(b=>{
+ const on=b.dataset.hero===HERO_KIND;
+ b.style.outline=on?'3px solid #ffd84a':'none';b.style.opacity=on?'1':'.75';});}
+document.querySelectorAll('.heroBtn').forEach(b=>b.addEventListener('click',()=>{
+ HERO_KIND=b.dataset.hero;try{localStorage.setItem('sb_hero',HERO_KIND)}catch(e){}
+ markHeroBtns();if(charsReady)buildShowcase();
+}));
+markHeroBtns();
+Promise.all(Object.values(CHAR_FILES).filter((v,i,a)=>a.indexOf(v)===i).map(f=>
+ GLBChar.load('assets/chars/'+f+'.glb.gz').then(t=>{CHAR_TPL[f]=t;})))
+ .then(()=>{charsReady=true;buildShowcase();
+   const b=$('bStart');b.disabled=false;b.textContent='ابدأ القتال';
+   if(TEST)window.__ready=true;})
+ .catch(err=>{const b=$('bStart');b.textContent='تعذّر تحميل الشخصيات — حدّث الصفحة';
+   console.error('char load',err);window.__charErr=String(err);});
 
 // ---------- state ----------
 const keys={};
@@ -812,7 +484,7 @@ const rings=[];
 const P={speed:6.2};
 
 function mkPlayer(){
-  const c=buildChar('knight');
+  const c=buildChar(HERO_KIND);
   const e=Object.assign(c,{kind:'player',x:0,z:3,vx:0,vz:0,face:Math.PI,hp:100,maxhp:100,state:'idle',st:0,combo:0,queued:false,hitDone:false,inv:0,dodgeCd:0,specCd:0,dodgeDir:[0,1],dead:false,shield:blob(1.3)});
   scene.add(c.group);scene.add(e.shield);
   play(e,'Idle');return e;
@@ -820,7 +492,7 @@ function mkPlayer(){
 const KIND={
  minion:{hp:40,spd:3.3,dmg:12,range:1.9,wind:.5,anim:'1H_Melee_Attack_Chop',cd:1.2,scale:1,color:null,sh:1.2},
  warrior:{hp:100,spd:3.7,dmg:22,range:2.2,wind:.6,anim:'1H_Melee_Attack_Slice_Diagonal',cd:1.3,scale:1.12,color:0xffc0a0,sh:1.4,tint:[.25,0,0]},
- archer:{hp:55,spd:3.1,dmg:10,range:10,wind:.75,anim:'1H_Melee_Attack_Chop',cd:2.2,scale:1.02,color:0xa0d0ff,sh:1.2,tint:[0,.08,.2]},
+ archer:{hp:55,spd:3.1,dmg:10,range:10,wind:.75,anim:'Spellcast_Shoot',cd:2.2,scale:1.02,color:0xa0d0ff,sh:1.2,tint:[0,.08,.2]},
  champion:{hp:420,spd:3.4,dmg:30,range:2.8,wind:.75,anim:'2H_Melee_Attack_Chop',cd:1.6,scale:1.55,color:0xffa06a,sh:2.2,tint:[.2,.05,0]},
  boss:{hp:1200,spd:3.2,dmg:32,range:3.4,wind:.9,anim:'2H_Melee_Attack_Chop',cd:2.1,scale:1.9,color:0xff8a7a,sh:3,tint:[.12,0,.04]}
 };
@@ -1314,8 +986,7 @@ function loop(){
 }
 
 // ---------- boot ----------
-// Procedural characters: nothing to load, playable instantly and offline.
-if(TEST)window.__ready=true;
+// Real GLB characters load async; __ready fires in the loader callback.
 loop();
 window.__dbg={game,input,keys,THREE,scene,camera,startGame,spawnEnemy,hurtEnemy,hurtPlayer,KIND,endGame,HST,HSACH,ACHS,checkAch,updatePlayer,updateEnemies,updSpawns,updProjs,checkWaveDone,play,buildChar,showUpgrades,startWave};
 </script>
